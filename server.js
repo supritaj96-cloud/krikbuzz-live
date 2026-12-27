@@ -61,7 +61,13 @@ async function makeBall() {
   const ball = { type: 'ball', matchId: 'demo', seq: (last?.seq || 0) + 1, game, innings, over,
     ball: (legalCount % 6) + 1, batter: BAT[Math.min(s.wickets, 10)], bowler: BOWL[(over - 1) % 5],
     runs: typeof o === 'number' ? o : 0, extra, legal: !extra, wicket: o === 'W', commentary: null };
-  await Balls.insertOne({ ...ball });
+  try { await Balls.insertOne({ ...ball }); }
+  catch(e){
+    if (e.code !== 11000) throw e;
+    const missed = await Balls.find({ matchId: 'demo', seq: { $gt: last?.seq || 0} },{ projection: {_id: 0 } }).sort({ seq: 1 }).toArray();
+    for(const b of missed){ log.push(b); send(b); };
+    return;
+  }
   log.push(ball);
   const all = current(), card = scorecard(all);
   send({ ...ball, score: { runs: card.runs, wickets: card.wickets, overs: card.overs, runRate: card.runRate } });
