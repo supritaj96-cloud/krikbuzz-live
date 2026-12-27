@@ -1,7 +1,7 @@
 # Krikbuzz Live
 Live cricket match centre with AI. Node, Express, ws, MongoDB, Gemini.
 
-**Live:** PASTE_RENDER_LINK
+**Live:** https://krikbuzz-live-9d1b.onrender.com
 
 ## Setup
 Node 20.6+
