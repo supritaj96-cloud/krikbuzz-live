@@ -1,0 +1,4 @@
+{"name":"krikbuzz-live","version":"1.0.0","type":"module",
+"scripts":{"start":"node server.js","test":"node --test"},
+"engines":{"node":">=18"},
+"dependencies":{"bcryptjs":"^2.4.3","express":"^4.21.0","jsonwebtoken":"^9.0.2","mongodb":"^6.8.0","ws":"^8.18.0"}}
