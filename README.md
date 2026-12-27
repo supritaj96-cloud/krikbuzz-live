@@ -1,20 +1,39 @@
 # Krikbuzz Live
-Node, Express, ws, MongoDB, Gemini. One service serves API, WebSocket and web client.
+Live cricket match centre with AI. Node, Express, ws, MongoDB, Gemini.
 
-## Run
+**Live:** PASTE_RENDER_LINK
+
+## Setup
+Node 20.6+
+
     npm install
-    cp .env.example .env    # fill values
-    node --env-file=.env server.js   # Node 20.6+
+    cp .env.example .env     # fill in values
+    node --env-file=.env server.js
     npm test
 
-## Deploy (Render)
-Web Service, build `npm install`, start `npm start`, add the env variables. Atlas: allow 0.0.0.0/0. Keep ONE instance.
+`.env.example` lists all variables: MONGODB_URI, JWT_SECRET, GEMINI_API_KEY, GEMINI_MODEL, ADMIN_EMAIL, ADMIN_PASSWORD.
 
-## Design
-- Reconnect: client sends last `seq`; server replays from an in-memory log and subscribes in the same synchronous tick, so no gap or duplicate.
-- No invented stats: the LLM only classifies the question; code computes every number. Commentary with an unknown number is replaced by a template.
-- Predictions: unique DB index stops doubles; an over locks at its first ball.
-- At 100k fans the single Node process breaks first (sockets, fan-out CPU, bandwidth), then the in-memory log and rate limiter. Fix: many WS nodes behind a load balancer, Redis pub/sub and rate limits, one leader simulator, capped log with DB replay.
+## Test logins
+- Fan: `fan@krikbuzz.dev` / `FanDemo123`
+- Admin: seeded from ADMIN_EMAIL and ADMIN_PASSWORD (not stored in the repo)
 
-## Not done
-Redis scaling, innings summary, bonus features, API contract tests.
+## Feature status
+| Feature | Status |
+|---|---|
+| M1 Auth and roles | Done |
+| M2 Live feed and scorecard | Done |
+| M3 WebSocket and replay | Done |
+| M4 Predictions and leaderboard | Done |
+| M5 Chat, rate limit, moderation | Done |
+| M6a AI commentary | Partial: AI line at most every 15 s (free quota), template otherwise |
+| M6b Ask the match | Partial: team-level questions only; refuses the rest |
+| M7 Product quality | Basic responsive UI and accessibility |
+| G1 Redis, G2 innings summary, bonus | Not done |
+| Tests | Unit tests for scoring; no API contract tests |
+
+## AI usage log
+| Tool | Used for |
+|---|---|
+| Claude | Generated the initial codebase and these docs; helped debug MongoDB DNS, Gemini 429 and duplicate ball sequence errors |
+| Me | Atlas, Gemini and Render setup, applying fixes, manual testing, deployment |
+| Gemini (in the app) | Commentary, question intent classification, chat moderation |
